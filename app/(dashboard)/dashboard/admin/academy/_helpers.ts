@@ -1,4 +1,8 @@
-import type { Course } from "@/app/[locale]/(website)/academy/_helpers";
+import {
+	type Course,
+	isModulePassed,
+	toPolicyModules,
+} from "@/app/[locale]/(website)/academy/_helpers";
 import type { TaskSubmissionStatus } from "@/src/db/schema/tables";
 import { REPORT_MIN_GROUP, REPORT_TIME_ZONE } from "./_schema";
 
@@ -11,6 +15,7 @@ export type EnrolmentActivity = {
 	enrolledAt: Date;
 	completedAt: Date | null;
 	hasCertificate: boolean;
+	hasProgress: boolean;
 	completedLessonIds: ReadonlySet<string>;
 	quizAttempts: ReadonlyArray<{ lessonId: string; passed: boolean }>;
 	taskStatuses: ReadonlyMap<string, TaskSubmissionStatus>;
@@ -22,7 +27,7 @@ type CourseModule = Course["modules"][number];
 export type LearnerStage =
 	| { kind: "not_started" }
 	| { kind: "in_module"; index: number; title: string }
-	| { kind: "awaiting_completion" }
+	| { kind: "tasks_left" }
 	| { kind: "finished" };
 
 function requiredLessonIds(module: CourseModule) {
@@ -31,20 +36,16 @@ function requiredLessonIds(module: CourseModule) {
 		.map((lesson) => lesson.id);
 }
 
-function isModuleDone(module: CourseModule, done: ReadonlySet<string>) {
-	return requiredLessonIds(module).every((id) => done.has(id));
-}
-
 export function learnerStage(
 	course: Course,
 	activity: EnrolmentActivity,
 ): LearnerStage {
 	if (activity.completedAt) return { kind: "finished" };
-	if (activity.completedLessonIds.size === 0) return { kind: "not_started" };
-	const index = course.modules.findIndex(
-		(module) => !isModuleDone(module, activity.completedLessonIds),
+	if (!activity.hasProgress) return { kind: "not_started" };
+	const index = toPolicyModules(course).findIndex(
+		(module) => !isModulePassed(module, activity.completedLessonIds),
 	);
-	if (index === -1) return { kind: "awaiting_completion" };
+	if (index === -1) return { kind: "tasks_left" };
 	return { kind: "in_module", index, title: course.modules[index].title };
 }
 
@@ -89,11 +90,10 @@ export function summarizeCourse(
 	course: Course,
 	activities: EnrolmentActivity[],
 ) {
+	const policyModules = toPolicyModules(course);
 	return {
 		enrolled: activities.length,
-		started: activities.filter(
-			(activity) => activity.completedLessonIds.size > 0,
-		).length,
+		started: activities.filter((activity) => activity.hasProgress).length,
 		finished: activities.filter((activity) => activity.completedAt).length,
 		certificates: activities.filter((activity) => activity.hasCertificate)
 			.length,
@@ -102,7 +102,7 @@ export function summarizeCourse(
 			index,
 			title: module.title,
 			completed: activities.filter((activity) =>
-				isModuleDone(module, activity.completedLessonIds),
+				isModulePassed(policyModules[index], activity.completedLessonIds),
 			).length,
 			lessons: module.lessons.map((lesson) => ({
 				id: lesson.id,

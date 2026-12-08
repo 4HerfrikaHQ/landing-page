@@ -34,8 +34,8 @@ function stageLabel(stage: LearnerStage) {
 			return "Not started";
 		case "in_module":
 			return stage.title;
-		case "awaiting_completion":
-			return "Waiting on task reviews";
+		case "tasks_left":
+			return "Tasks left to finish";
 		case "finished":
 			return "Finished";
 	}

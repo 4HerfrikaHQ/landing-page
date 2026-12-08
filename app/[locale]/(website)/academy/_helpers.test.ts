@@ -4,6 +4,7 @@ import {
 	clampVideoSeek,
 	gradeQuiz,
 	isCourseComplete,
+	isModulePassed,
 	isModuleUnlocked,
 	isQuizPassed,
 	isTestEmail,
@@ -539,5 +540,21 @@ describe("isTestEmail", () => {
 		expect(isTestEmail("Ada+Test2@Gmail.com")).toBe(true);
 		expect(isTestEmail("ada@gmail.com")).toBe(false);
 		expect(isTestEmail(undefined)).toBe(false);
+	});
+});
+
+describe("isModulePassed", () => {
+	test("needs every required lesson except tasks", () => {
+		const module = {
+			key: "M1",
+			lessons: [
+				{ id: "v", kind: "video" as const, required: true },
+				{ id: "q", kind: "quiz" as const, required: true },
+				{ id: "t", kind: "task" as const, required: true },
+				{ id: "x", kind: "reading" as const, required: false },
+			],
+		};
+		expect(isModulePassed(module, new Set(["v", "q"]))).toBe(true);
+		expect(isModulePassed(module, new Set(["v", "t"]))).toBe(false);
 	});
 });

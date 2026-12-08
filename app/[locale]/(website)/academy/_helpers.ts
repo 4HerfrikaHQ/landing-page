@@ -117,6 +117,15 @@ function requiredLessons(module: CourseModule): CourseLesson[] {
 	return module.lessons.filter((lesson) => lesson.required);
 }
 
+export function isModulePassed(
+	module: CourseModule,
+	completedLessonIds: ReadonlySet<string>,
+): boolean {
+	return requiredLessons(module)
+		.filter((lesson) => lesson.kind !== "task")
+		.every((lesson) => completedLessonIds.has(lesson.id));
+}
+
 export function isModuleUnlocked(
 	policy: CompletionPolicy,
 	modules: CourseModule[],
@@ -128,9 +137,7 @@ export function isModuleUnlocked(
 	if (index === -1) return false;
 	return modules
 		.slice(0, index)
-		.flatMap(requiredLessons)
-		.filter((lesson) => lesson.kind !== "task")
-		.every((lesson) => completedLessonIds.has(lesson.id));
+		.every((module) => isModulePassed(module, completedLessonIds));
 }
 
 export function lessonsCountedForCompletion(
