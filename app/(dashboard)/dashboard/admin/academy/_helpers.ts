@@ -193,3 +193,39 @@ function csvCell(value: string) {
 export function toCsv(rows: string[][]) {
 	return `${rows.map((row) => row.map(csvCell).join(",")).join("\n")}\n`;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function enrolmentSeries(activities: EnrolmentActivity[], today: Date) {
+	if (activities.length === 0) return [];
+	const days = activities.map((activity) => reportDate(activity.enrolledAt));
+	const first = Date.parse(days.reduce((a, b) => (a < b ? a : b)));
+	const last = Date.parse(reportDate(today));
+	const label = new Intl.DateTimeFormat("en-GB", {
+		day: "numeric",
+		month: "short",
+		timeZone: "UTC",
+	});
+	const series = [];
+	for (let time = first; time <= last; time += DAY_MS) {
+		const day = new Date(time).toISOString().slice(0, 10);
+		series.push({
+			day,
+			label: label.format(time),
+			value: days.filter((enrolled) => enrolled <= day).length,
+		});
+	}
+	return series;
+}
+
+export function funnelSteps(summary: CourseSummary) {
+	return [
+		{ label: "Enrolled", value: summary.enrolled },
+		{ label: "Started", value: summary.started },
+		...summary.modules.map((module) => ({
+			label: `Module ${module.index + 1}`,
+			value: module.completed,
+		})),
+		{ label: "Finished", value: summary.finished },
+	];
+}

@@ -1,4 +1,7 @@
 import type { Course } from "@/app/[locale]/(website)/academy/_helpers";
+import { BarListChart } from "@/components/dashboard/charts/bar-list-chart";
+import { TimeSeriesChart } from "@/components/dashboard/charts/time-series-chart";
+import { DataCard } from "@/components/dashboard/data-card";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +11,12 @@ import {
 	PlayCircle,
 	Users,
 } from "lucide-react";
-import { type EnrolmentActivity, summarizeCourse } from "../_helpers";
+import {
+	type EnrolmentActivity,
+	enrolmentSeries,
+	funnelSteps,
+	summarizeCourse,
+} from "../_helpers";
 import { CourseFunnel } from "./course-funnel";
 import { LearnersTable } from "./learners-table";
 
@@ -58,9 +66,33 @@ export function CourseOverview({
 				/>
 			</div>
 
+			<div className="grid gap-4 lg:grid-cols-2">
+				<DataCard className="p-5">
+					<h3 className="mb-4 font-heading text-base font-semibold text-foreground">
+						Enrolments over time
+					</h3>
+					<TimeSeriesChart
+						data={enrolmentSeries(activities, new Date())}
+						valueLabel="Learners enrolled"
+						emptyText="No enrolments yet."
+						curve="stepAfter"
+					/>
+				</DataCard>
+				<DataCard className="p-5">
+					<h3 className="mb-4 font-heading text-base font-semibold text-foreground">
+						How far learners get
+					</h3>
+					<BarListChart
+						data={funnelSteps(summary)}
+						valueLabel="Learners"
+						emptyText="No learners yet."
+					/>
+				</DataCard>
+			</div>
+
 			<div className="grid gap-3">
 				<h3 className="font-heading text-base font-semibold text-foreground">
-					Where learners get to
+					Lesson by lesson
 				</h3>
 				<CourseFunnel summary={summary} />
 			</div>

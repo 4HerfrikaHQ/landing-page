@@ -3,6 +3,8 @@ import type { Course } from "@/app/[locale]/(website)/academy/_helpers";
 import {
 	type EnrolmentActivity,
 	cohortReport,
+	enrolmentSeries,
+	funnelSteps,
 	learnerStage,
 	lessonsDone,
 	summarizeCourse,
@@ -147,5 +149,39 @@ describe("cohortReport", () => {
 describe("toCsv", () => {
 	test("quotes cells with commas, quotes and new lines", () => {
 		expect(toCsv([["a", 'say "hi"', "x,y"]])).toBe('a,"say ""hi""","x,y"\n');
+	});
+});
+
+describe("charts", () => {
+	test("enrolment series is a running total for every day", () => {
+		const series = enrolmentSeries(
+			[
+				activity({ enrolledAt: new Date("2026-11-27T10:00:00Z") }),
+				activity({ enrolledAt: new Date("2026-11-27T15:00:00Z") }),
+				activity({ enrolledAt: new Date("2026-11-29T23:30:00Z") }),
+			],
+			new Date("2026-11-30T09:00:00Z"),
+		);
+		expect(series.map((point) => [point.day, point.value])).toEqual([
+			["2026-11-27", 2],
+			["2026-11-28", 2],
+			["2026-11-29", 2],
+			["2026-11-30", 3],
+		]);
+		expect(enrolmentSeries([], new Date())).toEqual([]);
+	});
+
+	test("funnel goes from enrolled to finished", () => {
+		const steps = funnelSteps(
+			summarizeCourse(course, [activity(), activity()]),
+		);
+		expect(steps.map((step) => step.label)).toEqual([
+			"Enrolled",
+			"Started",
+			"Module 1",
+			"Module 2",
+			"Finished",
+		]);
+		expect(steps[0].value).toBe(2);
 	});
 });
