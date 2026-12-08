@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+	boolean,
 	check,
 	integer,
 	pgTable,
@@ -16,6 +17,7 @@ export const learners = pgTable(
 		certificate_name: text("certificate_name").notNull(),
 		country: text("country").notNull(),
 		campus: text("campus"),
+		is_test: boolean("is_test").notNull().default(false),
 		age_confirmed_at: timestamp("age_confirmed_at", {
 			withTimezone: true,
 		}).notNull(),

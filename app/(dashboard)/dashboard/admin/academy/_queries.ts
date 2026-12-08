@@ -27,6 +27,7 @@ export async function getAcademyActivity() {
 				learnerName: learners.certificate_name,
 				country: learners.country,
 				campus: learners.campus,
+				isTest: learners.is_test,
 				email: sql<
 					string | null
 				>`(select email from auth.users where auth.users.id = ${learners.auth_user_id})`,
@@ -67,8 +68,13 @@ export async function getAcademyActivity() {
 
 	const certified = new Set(issued.map((row) => row.enrolmentId));
 	const byCourse = new Map<string, EnrolmentActivity[]>();
+	const hiddenTests = new Map<string, number>();
 
 	for (const row of rows) {
+		if (row.isTest) {
+			hiddenTests.set(row.courseId, (hiddenTests.get(row.courseId) ?? 0) + 1);
+			continue;
+		}
 		const mine = <T extends { enrolmentId: string }>(items: T[]) =>
 			items.filter((item) => item.enrolmentId === row.enrolmentId);
 		const myProgress = mine(progress);
@@ -107,5 +113,5 @@ export async function getAcademyActivity() {
 		]);
 	}
 
-	return byCourse;
+	return { byCourse, hiddenTests };
 }

@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 	const course = (await getCourses()).find((item) => item.uid === uid);
 	if (!course) return new Response("Course not found", { status: 404 });
 
-	const activities = (await getAcademyActivity()).get(course.id) ?? [];
+	const activities = (await getAcademyActivity()).byCourse.get(course.id) ?? [];
 	const now = new Date();
 	const csv = toCsv(
 		cohortReport(course, summarizeCourse(course, activities), now),

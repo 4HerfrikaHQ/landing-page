@@ -20,21 +20,36 @@ import {
 import { CourseFunnel } from "./course-funnel";
 import { LearnersTable } from "./learners-table";
 
+function HiddenTestsNote({ count }: { count: number }) {
+	if (count === 0) return null;
+	const accounts = count === 1 ? "account" : "accounts";
+	return (
+		<p className="mt-1 text-sm text-muted-foreground">
+			{count} test {accounts} hidden from these numbers.
+		</p>
+	);
+}
+
 export function CourseOverview({
 	course,
 	activities,
+	hiddenTests,
 }: {
 	course: Course;
 	activities: EnrolmentActivity[];
+	hiddenTests: number;
 }) {
 	const summary = summarizeCourse(course, activities);
 
 	return (
 		<section className="grid gap-6">
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<h2 className="font-heading text-xl font-semibold text-foreground">
-					{course.title}
-				</h2>
+				<div>
+					<h2 className="font-heading text-xl font-semibold text-foreground">
+						{course.title}
+					</h2>
+					<HiddenTestsNote count={hiddenTests} />
+				</div>
 				<Button
 					href={`/dashboard/admin/academy/report?course=${course.uid}`}
 					isExternal

@@ -29,7 +29,8 @@ async function Courses() {
 				<CourseOverview
 					key={course.id}
 					course={course}
-					activities={activity.get(course.id) ?? []}
+					activities={activity.byCourse.get(course.id) ?? []}
+					hiddenTests={activity.hiddenTests.get(course.id) ?? 0}
 				/>
 			))}
 		</div>
