@@ -6,6 +6,7 @@ import {
 	isCourseComplete,
 	isModuleUnlocked,
 	isQuizPassed,
+	isTestEmail,
 	lessonIdsInCourse,
 	missingForCompletion,
 	moduleAssetKeys,
@@ -529,5 +530,14 @@ describe("video storage paths", () => {
 			assetKey: "ai-for-your-next-opportunity/m3",
 			captionsKey: "ai-for-your-next-opportunity/m3.vtt",
 		});
+	});
+});
+
+describe("isTestEmail", () => {
+	test("marks +test sign-ups as test accounts", () => {
+		expect(isTestEmail("ada+test@gmail.com")).toBe(true);
+		expect(isTestEmail("Ada+Test2@Gmail.com")).toBe(true);
+		expect(isTestEmail("ada@gmail.com")).toBe(false);
+		expect(isTestEmail(undefined)).toBe(false);
 	});
 });

@@ -31,6 +31,11 @@ export const DEFAULT_COMPLETION_POLICY: CompletionPolicy = {
 
 export const DEFAULT_CERTIFICATE_ISSUER = "4HerFrika";
 export const VIDEO_END_TOLERANCE_SECONDS = 2;
+export const TEST_EMAIL_MARKER = "+test";
+
+export function isTestEmail(email: string | undefined) {
+	return email?.toLowerCase().includes(TEST_EMAIL_MARKER) ?? false;
+}
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;

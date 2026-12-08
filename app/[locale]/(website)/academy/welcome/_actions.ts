@@ -10,7 +10,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { courseUidFromPath } from "../[uid]/_helpers";
 import { startCourse } from "../[uid]/_start";
-import { DEFAULT_COMPLETION_POLICY } from "../_helpers";
+import { DEFAULT_COMPLETION_POLICY, isTestEmail } from "../_helpers";
 import { currentLearner } from "../_learner";
 import {
 	ACADEMY_HOME_PATH,
@@ -36,6 +36,7 @@ export const createLearner = actionClient
 					certificate_name: certificateName,
 					country,
 					campus: campus || null,
+					is_test: isTestEmail(user.email),
 					age_confirmed_at: new Date(),
 					age_confirmed_min: DEFAULT_COMPLETION_POLICY.minAge,
 				})

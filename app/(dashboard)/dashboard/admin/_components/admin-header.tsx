@@ -14,6 +14,7 @@ import {
 	CalendarDays,
 	ClipboardCheck,
 	FileText,
+	GraduationCap,
 	LogOut,
 	type LucideIcon,
 	Menu,
@@ -33,6 +34,7 @@ const SEGMENT_LABELS: Record<string, string> = {
 	mentors: "Mentors",
 	admins: "Admins",
 	applications: "Applications",
+	academy: "Academy learners",
 	"academy-waitlist": "Academy waitlist",
 	"academy-tasks": "Academy tasks",
 	bookings: "Bookings",
@@ -74,6 +76,12 @@ const NAV_ITEMS: {
 		label: "Academy waitlist",
 		href: "/dashboard/admin/academy-waitlist" as Route,
 		icon: FileText,
+	},
+	{
+		key: "academy",
+		label: "Academy learners",
+		href: "/dashboard/admin/academy" as Route,
+		icon: GraduationCap,
 	},
 	{
 		key: "academy-tasks",
