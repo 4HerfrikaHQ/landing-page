@@ -89,6 +89,7 @@ export async function getAcademyActivity() {
 			enrolledAt: row.enrolledAt,
 			completedAt: row.completedAt,
 			hasCertificate: certified.has(row.enrolmentId),
+			hasProgress: myProgress.length + myAttempts.length + myTasks.length > 0,
 			completedLessonIds: new Set(
 				myProgress
 					.filter((item) => item.completedAt)

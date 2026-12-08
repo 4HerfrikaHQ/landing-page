@@ -54,6 +54,7 @@ const activity = (
 	enrolledAt: new Date("2026-11-27"),
 	completedAt: null,
 	hasCertificate: false,
+	hasProgress: false,
 	completedLessonIds: new Set(),
 	quizAttempts: [],
 	taskStatuses: new Map(),
@@ -62,17 +63,31 @@ const activity = (
 });
 
 describe("learnerStage", () => {
-	test("not started, in a module, waiting to finish, finished", () => {
+	test("not started, in a module, tasks left, finished", () => {
 		expect(learnerStage(course, activity())).toEqual({ kind: "not_started" });
-		expect(
-			learnerStage(course, activity({ completedLessonIds: new Set(["v1"]) })),
-		).toEqual({ kind: "in_module", index: 0, title: "Module 1" });
+		expect(learnerStage(course, activity({ hasProgress: true }))).toEqual({
+			kind: "in_module",
+			index: 0,
+			title: "Module 1",
+		});
 		expect(
 			learnerStage(
 				course,
-				activity({ completedLessonIds: new Set(["v1", "q1", "t1", "v2"]) }),
+				activity({
+					hasProgress: true,
+					completedLessonIds: new Set(["v1", "q1"]),
+				}),
 			),
-		).toEqual({ kind: "awaiting_completion" });
+		).toEqual({ kind: "in_module", index: 1, title: "Module 2" });
+		expect(
+			learnerStage(
+				course,
+				activity({
+					hasProgress: true,
+					completedLessonIds: new Set(["v1", "q1", "v2"]),
+				}),
+			),
+		).toEqual({ kind: "tasks_left" });
 		expect(learnerStage(course, activity({ completedAt: new Date() }))).toEqual(
 			{ kind: "finished" },
 		);
@@ -92,6 +107,7 @@ describe("summarizeCourse", () => {
 	test("builds the funnel, quiz and task figures", () => {
 		const summary = summarizeCourse(course, [
 			activity({
+				hasProgress: true,
 				completedLessonIds: new Set(["v1", "q1", "t1"]),
 				quizAttempts: [
 					{ lessonId: "q1", passed: false },
@@ -99,14 +115,18 @@ describe("summarizeCourse", () => {
 				],
 				taskStatuses: new Map([["t1", "complete"]]),
 			}),
-			activity({ quizAttempts: [{ lessonId: "q1", passed: false }] }),
+			activity({
+				hasProgress: true,
+				completedLessonIds: new Set(["v1"]),
+				quizAttempts: [{ lessonId: "q1", passed: false }],
+			}),
 			activity(),
 		]);
 		expect(summary.enrolled).toBe(3);
-		expect(summary.started).toBe(1);
+		expect(summary.started).toBe(2);
 		expect(summary.modules[0].completed).toBe(1);
 		const [video, quiz, task] = summary.modules[0].lessons;
-		expect(video.done).toBe(1);
+		expect(video.done).toBe(2);
 		expect(quiz.quiz).toEqual({
 			attempts: 3,
 			learnersTried: 2,
